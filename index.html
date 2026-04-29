@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Past Simple — Spelling Rules</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #f5f4f0;
+    color: #1a1a1a;
+    min-height: 100vh;
+    padding: 2rem 1rem;
+  }
+
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  h1 {
+    font-size: 22px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: #1a1a1a;
+  }
+
+  .subtitle {
+    font-size: 14px;
+    color: #777;
+    margin-bottom: 20px;
+  }
+
+  .bank-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: #888;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .verb-bank {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 14px;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    background: #fff;
+    min-height: 60px;
+    margin-bottom: 20px;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .verb-bank.over {
+    border-color: #aaa;
+    background: #f9f9f7;
+  }
+
+  .zone-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .drop-zone {
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    background: #fff;
+    padding: 12px 14px;
+    min-height: 120px;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .drop-zone.over {
+    border-color: #aaa;
+    background: #f9f9f7;
+  }
+
+  .zone-number {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: #aaa;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+
+  .zone-rule {
+    font-size: 16px;
+    font-weight: 600;
+    color: #1a1a1a;
+    margin-bottom: 3px;
+  }
+
+  .zone-example {
+    font-size: 12px;
+    color: #aaa;
+    font-style: italic;
+    margin-bottom: 10px;
+  }
+
+  .zone-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-height: 36px;
+  }
+
+  .verb-chip {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: grab;
+    user-select: none;
+    border: 1px solid #ddd;
+    background: #f5f4f0;
+    color: #1a1a1a;
+    transition: opacity 0.15s, transform 0.1s, background 0.15s;
+  }
+
+  .verb-chip:hover { background: #eceae4; }
+  .verb-chip:active { cursor: grabbing; transform: scale(1.06); }
+  .verb-chip.dragging { opacity: 0.35; }
+
+  .verb-chip.chip-correct {
+    background: #e6f4ec;
+    color: #1a6636;
+    border-color: #a3d4b5;
+  }
+
+  .verb-chip.chip-wrong {
+    background: #fdecea;
+    color: #a3271f;
+    border-color: #f1b0ac;
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .check-btn {
+    padding: 9px 24px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    background: #1a1a1a;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .check-btn:hover { background: #333; }
+
+  .reset-btn {
+    padding: 9px 24px;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    background: transparent;
+    color: #666;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .reset-btn:hover { background: #eee; }
+
+  .score-msg {
+    font-size: 14px;
+    color: #555;
+    min-height: 20px;
+  }
+
+  @media (max-width: 480px) {
+    .zone-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Past Simple — spelling rules</h1>
+  <p class="subtitle">Drag each verb into the correct spelling rule.</p>
+
+  <div class="bank-label">Verbs</div>
+  <div class="verb-bank" id="bank"></div>
+
+  <div class="bank-label">Sort into rules</div>
+  <div class="zone-grid">
+    <div class="drop-zone" id="zone-add">
+      <div class="zone-number">Rule 1</div>
+      <div class="zone-rule">just add <em>-ed</em></div>
+      <div class="zone-example">walk → walked</div>
+      <div class="zone-chips" id="chips-add"></div>
+    </div>
+    <div class="drop-zone" id="zone-double">
+      <div class="zone-number">Rule 2</div>
+      <div class="zone-rule">double consonant + <em>-ed</em></div>
+      <div class="zone-example">stop → stopped</div>
+      <div class="zone-chips" id="chips-double"></div>
+    </div>
+    <div class="drop-zone" id="zone-drop-e">
+      <div class="zone-number">Rule 3</div>
+      <div class="zone-rule">just add <em>-d</em></div>
+      <div class="zone-example">love → loved</div>
+      <div class="zone-chips" id="chips-drop-e"></div>
+    </div>
+    <div class="drop-zone" id="zone-y">
+      <div class="zone-number">Rule 4</div>
+      <div class="zone-rule">change <em>-y</em> to <em>-ied</em></div>
+      <div class="zone-example">study → studied</div>
+      <div class="zone-chips" id="chips-y"></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="check-btn" onclick="checkAnswers()">Check answers</button>
+    <button class="reset-btn" onclick="resetAll()">Reset</button>
+    <div class="score-msg" id="score-msg"></div>
+  </div>
+</div>
+
+<script>
+const verbs = [
+  { word: "talk",   zone: "add" },
+  { word: "clean",  zone: "add" },
+  { word: "visit",  zone: "add" },
+  { word: "play",   zone: "add" },
+  { word: "chat",   zone: "double" },
+  { word: "plan",   zone: "double" },
+  { word: "shop",   zone: "double" },
+  { word: "drop",   zone: "double" },
+  { word: "dance",  zone: "drop-e" },
+  { word: "arrive", zone: "drop-e" },
+  { word: "smile",  zone: "drop-e" },
+  { word: "like",   zone: "drop-e" },
+  { word: "cry",    zone: "y" },
+  { word: "try",    zone: "y" },
+  { word: "carry",  zone: "y" },
+  { word: "hurry",  zone: "y" },
+];
+
+let dragging = null;
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function makeChip(verb) {
+  const el = document.createElement("div");
+  el.className = "verb-chip";
+  el.textContent = verb.word;
+  el.draggable = true;
+  el.dataset.word = verb.word;
+  el.dataset.correct = verb.zone;
+
+  el.addEventListener("dragstart", () => {
+    dragging = el;
+    setTimeout(() => el.classList.add("dragging"), 0);
+  });
+  el.addEventListener("dragend", () => {
+    el.classList.remove("dragging");
+    dragging = null;
+  });
+  return el;
+}
+
+function setupZones() {
+  ["add", "double", "drop-e", "y"].forEach(id => {
+    const zone = document.getElementById("zone-" + id);
+    const chips = document.getElementById("chips-" + id);
+    zone.addEventListener("dragover", e => { e.preventDefault(); zone.classList.add("over"); });
+    zone.addEventListener("dragleave", () => zone.classList.remove("over"));
+    zone.addEventListener("drop", e => {
+      e.preventDefault();
+      zone.classList.remove("over");
+      if (dragging) chips.appendChild(dragging);
+    });
+  });
+
+  const bank = document.getElementById("bank");
+  bank.addEventListener("dragover", e => { e.preventDefault(); bank.classList.add("over"); });
+  bank.addEventListener("dragleave", () => bank.classList.remove("over"));
+  bank.addEventListener("drop", e => {
+    e.preventDefault();
+    bank.classList.remove("over");
+    if (dragging) bank.appendChild(dragging);
+  });
+}
+
+function resetAll() {
+  const bank = document.getElementById("bank");
+  ["add", "double", "drop-e", "y"].forEach(id => {
+    const chips = document.getElementById("chips-" + id);
+    [...chips.children].forEach(c => {
+      c.classList.remove("chip-correct", "chip-wrong");
+      bank.appendChild(c);
+    });
+  });
+  document.getElementById("score-msg").textContent = "";
+}
+
+function checkAnswers() {
+  let correct = 0, total = 0;
+  ["add", "double", "drop-e", "y"].forEach(id => {
+    const chips = document.getElementById("chips-" + id);
+    [...chips.children].forEach(c => {
+      c.classList.remove("chip-correct", "chip-wrong");
+      total++;
+      if (c.dataset.correct === id) { c.classList.add("chip-correct"); correct++; }
+      else c.classList.add("chip-wrong");
+    });
+  });
+  const msg = document.getElementById("score-msg");
+  if (total === 0) { msg.textContent = "Drag some verbs first!"; return; }
+  if (correct === verbs.length) msg.textContent = "Perfect! All " + verbs.length + " correct!";
+  else msg.textContent = correct + " / " + total + " correct — try moving the red ones!";
+}
+
+(function init() {
+  const bank = document.getElementById("bank");
+  shuffle(verbs).forEach(v => bank.appendChild(makeChip(v)));
+  setupZones();
+})();
+</script>
+</body>
+</html>
